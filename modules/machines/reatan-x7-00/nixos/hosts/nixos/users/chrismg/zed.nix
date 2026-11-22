@@ -198,6 +198,11 @@ in
         tree_view = true;
       };
 
+      # By default Zed keeps the agent panel's messages to a maximum width and
+      # centers them when the panel is wider. False lets them fill the whole
+      # width of the panel, so a wide panel shows more of each line.
+      agent.limit_content_width = false;
+
       # Coding agents that Zed's agent panel can start. "claude-acp" is the name
       # Zed gives Claude Code. With "registry", Zed downloads a generic Linux
       # build of the adapter, which NixOS cannot run (exit status 127). "custom"
