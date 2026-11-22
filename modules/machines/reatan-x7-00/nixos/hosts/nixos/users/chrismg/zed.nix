@@ -41,8 +41,73 @@ in
       "nix"
       "html"
 
+      # Languages in this repository. "kdl" highlights the niri config.kdl.
+      # "qml" is for the Quickshell bar and login screen, and starts qmlls from
+      # extraPackages below. "glsl" is for quickshell/glow.frag, and starts
+      # glsl_analyzer. "ini" covers .ini and .conf files and systemd units, such
+      # as .service and .timer files.
+      "kdl"
+      "qml"
+      "glsl"
+      "ini"
+
+      # Languages in Rust, container, and Kubernetes projects. "toml" starts
+      # taplo. "crates-lsp" shows newer crate versions in Cargo.toml.
+      # "dockerfile" and "docker-compose" both start docker-language-server,
+      # and "dockerfile" also starts docker-langserver. "helm" starts helm_ls,
+      # which uses yaml-language-server for the YAML inside Helm templates.
+      # "postgres-language-server" adds Postgres completion and linting on top
+      # of the plain SQL highlighting of "sql". "just" starts just-lsp.
+      # "terraform" starts terraform-ls.
+      "toml"
+      "crates-lsp"
+      "dockerfile"
+      "docker-compose"
+      "helm"
+      "sql"
+      "postgres-language-server"
+      "make"
+      "just"
+      "terraform"
+
+      # Highlighting for other common files. "git-firefly" covers commit
+      # messages, .gitignore, and rebase lists. "env" covers .env files. "log"
+      # covers log files. "csv" colors each column. "mermaid" highlights
+      # Mermaid diagrams. "basher" starts bash-language-server for shell
+      # scripts.
+      "git-firefly"
+      "env"
+      "log"
+      "csv"
+      "mermaid"
+      "basher"
+
       # Color themes. "base16" has Base16 Black Metal, the dark theme set below.
       "base16"
+    ];
+
+    # Programs added to the PATH of Zed only, not of the shell. Each language
+    # server extension above first looks for its server on this PATH. If it
+    # finds none, it downloads a generic Linux build, which does not run on
+    # NixOS, so each server comes from nixpkgs here instead.
+    extraPackages = [
+      # qmlls, from the same nixpkgs-unstable Qt that the Quickshell bar uses,
+      # so it understands the same QML version.
+      unstable.qt6.qtdeclarative
+      pkgs.glsl_analyzer
+      pkgs.taplo
+      pkgs.crates-lsp
+      # docker-langserver, for Dockerfiles.
+      pkgs.dockerfile-language-server
+      # docker-language-server, for Dockerfiles and Docker Compose files.
+      pkgs.docker-language-server
+      pkgs.helm-ls
+      # Also used by Zed's built-in YAML support.
+      pkgs.yaml-language-server
+      pkgs.postgres-language-server
+      pkgs.just-lsp
+      pkgs.terraform-ls
+      pkgs.bash-language-server
     ];
 
     # Zed may still write to settings.json, for example when a setting is
