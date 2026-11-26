@@ -37,6 +37,15 @@ _:
     defaultEditor = true;
   };
 
+  # Lets programs built for other Linux systems run here, such as downloaded
+  # binaries, language servers that editors fetch, and tools installed by npm
+  # or pip. Those programs expect a dynamic loader at a fixed path like
+  # /lib64/ld-linux-x86-64.so.2, which NixOS does not have, so they fail with
+  # "No such file or directory". nix-ld puts a small loader at that path. It
+  # finds the real loader and the libraries in programs.nix-ld.libraries, which
+  # keeps the NixOS default set here.
+  programs.nix-ld.enable = true;
+
   # The default language and text encoding. en_US.UTF-8 means English (United
   # States) with UTF-8 text.
   i18n.defaultLocale = "en_US.UTF-8";
