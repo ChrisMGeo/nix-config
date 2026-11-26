@@ -108,6 +108,9 @@ in
       pkgs.just-lsp
       pkgs.terraform-ls
       pkgs.bash-language-server
+      # Not for an extension. Zed itself starts it in package.json files, to
+      # show the newest version of each npm package.
+      pkgs.package-version-server
     ];
 
     # Zed may still write to settings.json, for example when a setting is
@@ -196,6 +199,31 @@ in
         status_style = "icon";
         # Show files in their folders instead of as one flat list.
         tree_view = true;
+      };
+
+      # Settings for taplo, the TOML language server that the "toml" extension
+      # starts. Setting any value here also fixes an error. Without settings,
+      # Zed sends taplo an empty value, and taplo logs "invalid configuration"
+      # every time the settings change. taplo reads its settings from the
+      # `evenBetterToml` key, the name of the VS Code extension it came from.
+      lsp.taplo.settings.evenBetterToml.schema = {
+        # Do not download the SchemaStore catalog, the list that tells taplo
+        # which schema checks which file. The catalog now names itself with a
+        # newer address that taplo 0.10 rejects, so it logs "failed to fetch
+        # catalog" and loads no schemas at all.
+        catalogs = [ ];
+
+        # The schemas for Rust's TOML files, which the catalog used to supply.
+        # Each key is a regular expression matched against the file's address,
+        # such as file:///home/chrismg/project/Cargo.toml. In a Nix string,
+        # "\\." is a backslash and a dot, which matches only a real dot. The
+        # schemas give completion, hover text, and errors for unknown keys.
+        associations = {
+          ".*/Cargo\\.toml$" = "https://www.schemastore.org/cargo.json";
+          ".*/\\.cargo/config(\\.toml)?$" = "https://www.schemastore.org/cargo-config.json";
+          ".*/rust-toolchain\\.toml$" = "https://www.schemastore.org/rust-toolchain.json";
+          ".*/\\.?rustfmt\\.toml$" = "https://www.schemastore.org/rustfmt.json";
+        };
       };
 
       # By default Zed keeps the agent panel's messages to a maximum width and
