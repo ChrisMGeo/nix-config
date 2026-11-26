@@ -26,6 +26,17 @@ _:
   # duplicates take less space. It runs in the background after builds.
   nix.optimise.automatic = true;
 
+  # Sets the EDITOR variable to vim for every user, including root, so
+  # programs that open a text editor, such as git for commit messages and
+  # `git rebase -i`, sudoedit, and crontab -e, open vim instead of NixOS's
+  # default, nano. NixOS accepts defaultEditor only with enable, which installs
+  # vim again. features/base.nix still installs it for darwin hosts. This is
+  # set here because defaultEditor exists only on NixOS.
+  programs.vim = {
+    enable = true;
+    defaultEditor = true;
+  };
+
   # The default language and text encoding. en_US.UTF-8 means English (United
   # States) with UTF-8 text.
   i18n.defaultLocale = "en_US.UTF-8";
