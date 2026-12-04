@@ -31,6 +31,17 @@
       inputs.systems.follows = "systems";
     };
 
+    t3code-flake = {
+      # Packages T3 Code's official release binaries, including the nightly
+      # channel that llm-agents does not carry. users/chrismg/t3code.nix uses
+      # its nightly package.
+      url = "github:omarcresp/t3code-flake";
+      # Reuse this flake's nixpkgs so T3 Code shares the same libraries as
+      # Brave and the rest of the desktop, avoiding library version mismatches
+      # when T3 Code opens links in the browser.
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     tstack = {
       # Theo Browne's agent skills, such as council, sol-loop, and modernize.
       # users/chrismg/skills.nix picks the skills to install and the agents'

@@ -345,6 +345,7 @@
         "nixpkgs-unstable": "nixpkgs-unstable",
         "stylix": "stylix",
         "systems": "systems",
+        "t3code-flake": "t3code-flake",
         "tstack": "tstack",
         "vicinae-extensions": "vicinae-extensions"
       }
@@ -399,6 +400,26 @@
       "original": {
         "owner": "nix-systems",
         "repo": "default",
+        "type": "github"
+      }
+    },
+    "t3code-flake": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796210025,
+        "narHash": "sha256-Em3ZJrffQ2K/+3VGe/oBcBGkPJtAS3Dvi+gVbpiZXL4=",
+        "owner": "omarcresp",
+        "repo": "t3code-flake",
+        "rev": "df82c12c9d79e755ef965cd2223c425228c230f2",
+        "type": "github"
+      },
+      "original": {
+        "owner": "omarcresp",
+        "repo": "t3code-flake",
         "type": "github"
       }
     },

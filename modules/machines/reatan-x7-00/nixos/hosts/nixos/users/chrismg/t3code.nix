@@ -1,14 +1,18 @@
-# T3 Code for the user `chrismg` on the host `nixos`, set up to run Antigravity
-# through the Nix-built Antigravity CLI. Loaded by machines.nix as a Home
-# Manager module.
+# T3 Code Nightly for the user `chrismg` on the host `nixos`, set up to run
+# Antigravity through the Nix-built Antigravity CLI. Loaded by machines.nix as
+# a Home Manager module.
 #
-# T3 Code is a desktop app for running and watching coding agents. It talks to
-# Antigravity over ACP, the Agent Client Protocol, by starting `agy acp`. On its
-# own, T3 Code offers to download Google's generic Linux build of that runtime,
-# and otherwise looks only for a file named `agy_acp_server.par`, never `agy`.
-# The download does not run on NixOS, so this file puts the Nix-built `agy` on
-# T3 Code's PATH and sets T3 Code's "Binary path" setting for Antigravity to
-# `agy`.
+# T3 Code is a desktop app for running and watching coding agents. The
+# llm-agents flake packages only the stable release, so the nightly build comes
+# from the t3code-flake input instead. That flake extracts the official nightly
+# AppImage and patches it for NixOS.
+#
+# T3 Code talks to Antigravity over ACP, the Agent Client Protocol, by starting
+# `agy acp`. On its own, T3 Code offers to download Google's generic Linux
+# build of that runtime, and otherwise looks only for a file named
+# `agy_acp_server.par`, never `agy`. The download does not run on NixOS, so
+# this file puts the Nix-built agents, including `agy`, on T3 Code's PATH and
+# sets T3 Code's "Binary path" setting for Antigravity to `agy`.
 #
 # `{ inputs, lib, pkgs, ... }:` makes this file a function. `inputs` is the
 # flake's inputs, `lib` is the nixpkgs helper library, and `pkgs` is the
@@ -22,23 +26,48 @@
 
 # `let ... in` defines local names. The names exist only between `let` and `in`.
 let
+  # The platform of this machine, such as "x86_64-linux".
+  system = pkgs.stdenv.hostPlatform.system;
+
   # Packages from the llm-agents flake, built for this platform.
-  # `${...}` puts a value into a name or string, here the platform name, such
-  # as "x86_64-linux".
-  agents = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
+  # `${...}` puts a value into a name or string, here the platform name.
+  agents = inputs.llm-agents.packages.${system};
 
-  # T3 Code with the Antigravity CLI added to the agents on its PATH. The
-  # package already puts Codex, Claude Code, Cursor, Grok, and OpenCode there,
-  # listed in its `providerPackages`. `.override` rebuilds a package with some
-  # of its inputs changed. Only the small launcher script is rebuilt. The app
-  # itself is the same build, so it still downloads from Numtide's cache.
-  t3code = agents.t3code.override {
-    providerPackages = agents.t3code.providerPackages ++ [ agents.antigravity-cli ];
+  # Coding agent CLIs to place on T3 Code's PATH so the desktop app and its
+  # server always find the Nix-built binaries.
+  providerPackages = [
+    agents.codex
+    agents.opencode
+    agents.claude-code
+    agents.antigravity-cli
+  ];
+
+  # The nightly desktop app and CLI from t3code-flake.
+  t3codeNightly = inputs.t3code-flake.packages.${system}.t3-code-nightly;
+
+  # Wraps the nightly `t3code` desktop launcher and `t3` server CLI so they
+  # start with the coding agents on PATH and telemetry turned off by default.
+  # `symlinkJoin` copies the package's files as symlinks into a new package so
+  # only the two small wrapper binaries are built.
+  t3code = pkgs.symlinkJoin {
+    name = "t3-code-nightly-${t3codeNightly.version}";
+    paths = [ t3codeNightly ];
+    nativeBuildInputs = [ pkgs.makeBinaryWrapper ];
+    postBuild = ''
+      rm "$out/bin/t3code" "$out/bin/t3"
+
+      # `T3CODE_DESKTOP_LAUNCHER_PATH` tells T3 Code which binary to write into
+      # its `t3code://` link handler on Linux instead of bare Electron.
+      makeWrapper "${t3codeNightly}/bin/t3code" "$out/bin/t3code" \
+        --prefix PATH : ${lib.escapeShellArg (lib.makeBinPath providerPackages)} \
+        --set-default T3CODE_TELEMETRY_ENABLED false \
+        --set-default T3CODE_DESKTOP_LAUNCHER_PATH "$out/bin/t3code"
+
+      makeWrapper "${t3codeNightly}/bin/t3" "$out/bin/t3" \
+        --prefix PATH : ${lib.escapeShellArg (lib.makeBinPath providerPackages)} \
+        --set-default T3CODE_TELEMETRY_ENABLED false
+    '';
   };
-
-  # The desktop app, built from the T3 Code above instead of the default one.
-  # `inherit t3code;` is short for `t3code = t3code;`.
-  t3code-desktop = agents.t3code-desktop.override { inherit t3code; };
 
   # The setting below, as a jq program. It makes the "antigravity" provider
   # entry if it is missing, with the driver T3 Code needs, and sets its binary
@@ -51,9 +80,9 @@ let
 in
 
 {
-  # The T3 Code desktop app. It opens in its own window and shows up in the
-  # app launcher.
-  home.packages = [ t3code-desktop ];
+  # The T3 Code Nightly desktop app and `t3` CLI. The app opens in its own
+  # window and shows up in the app launcher as "T3 Code (Nightly)".
+  home.packages = [ t3code ];
 
   # T3 Code writes its own settings to ~/.t3/userdata/settings.json, for example
   # when a setting is changed in its settings page, so Home Manager cannot own
