@@ -82,8 +82,8 @@ in
       "mermaid"
       "basher"
 
-      # Color themes. "base16" has Base16 Black Metal, the dark theme set below.
-      "base16"
+      # Color themes. "rich-vesper" has Rich Vesper, the dark theme set below.
+      "rich-vesper"
     ];
 
     # Programs added to the PATH of Zed only, not of the shell. Each language
@@ -131,7 +131,48 @@ in
       theme = {
         mode = "dark";
         light = "One Light";
-        dark = "Base16 Black Metal";
+        dark = "Rich Vesper";
+      };
+
+      # Overrides for the Rich Vesper theme. Rich Vesper uses #101010 (dark
+      # gray) for its main surfaces and backgrounds, #101010fb (the same color
+      # at 98% opacity) for the scrollbar track, #1A1A1A for elevated surfaces
+      # such as popups and menus, #161616 for the active tab, #202020 for
+      # borders and separators, and #FFC799 for focused panel borders. Every
+      # key below sets those surfaces, popups, tabs, panel borders, pane
+      # separators, and the unfocused title bar to pure black (#000000) to
+      # match the rest of the desktop, keeping the `fb` alpha channel on the
+      # scrollbar track and keeping the brighter text color on the active tab.
+      # Key names with dots are quoted so Nix writes one flat JSON key such as
+      # `"editor.background"` instead of nested objects.
+      theme_overrides."Rich Vesper" = {
+        border = "#000000";
+        "border.variant" = "#000000";
+        "border.disabled" = "#000000";
+        "elevated_surface.background" = "#000000";
+        "surface.background" = "#000000";
+        background = "#000000";
+        "element.background" = "#000000";
+        "element.disabled" = "#000000";
+        "status_bar.background" = "#000000";
+        "title_bar.background" = "#000000";
+        "title_bar.inactive_background" = "#000000";
+        "toolbar.background" = "#000000";
+        "tab_bar.background" = "#000000";
+        "tab.active_background" = "#000000";
+        "tab.inactive_background" = "#000000";
+        "panel.background" = "#000000";
+        "panel.focused_border" = "#000000";
+        "pane.focused_border" = "#000000";
+        "pane_group.border" = "#000000";
+        "scrollbar.track.background" = "#000000fb";
+        "scrollbar.track.border" = "#000000";
+        "editor.background" = "#000000";
+        "editor.gutter.background" = "#000000";
+        "editor.subheader.background" = "#000000";
+        "editor.highlighted_line.background" = "#000000";
+        "terminal.background" = "#000000";
+        "terminal.ansi.black" = "#000000";
       };
 
       # Zed's own file icons, for both light and dark mode.
