@@ -4,6 +4,13 @@
 // niri here only gives the Quickshell login screen a place to draw. It does not
 // load the user's own niri settings.
 
+// Sets the Gigabyte MO32U24 monitor to 240 Hz, matching users/chrismg/niri.nix
+// so logging in does not switch display modes. Matching by make, model, and
+// serial leaves any other monitor untouched.
+output "GIGA-BYTE TECHNOLOGY CO., LTD. MO32U24 0x01010101" {
+    mode "3840x2160@239.998"
+}
+
 // Do not show the list of keyboard shortcuts when niri starts.
 hotkey-overlay {
     skip-at-startup

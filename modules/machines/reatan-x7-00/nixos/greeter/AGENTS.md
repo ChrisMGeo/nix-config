@@ -7,7 +7,7 @@ The login screen. `../greeter.nix` copies these files into the Nix store and sta
 | File | What it does |
 | --- | --- |
 | `shell.qml` | The Quickshell login screen: the blurred wallpaper, the clock card, the user name and password form, and restart and shut down buttons that need a second click. Talks to greetd through `Quickshell.Services.Greetd`. |
-| `niri.kdl` | The niri settings for the login screen. Skips the shortcut overlay, sets the cursor, and starts Quickshell, then quits niri when Quickshell exits. `../greeter.nix` fills in the words between `@` signs. |
+| `niri.kdl` | The niri settings for the login screen. Sets the Gigabyte MO32U24 monitor to 240 Hz, skips the shortcut overlay, sets the cursor, and starts Quickshell, then quits niri when Quickshell exits. `../greeter.nix` fills in the words between `@` signs. |
 
 ## Rules
 
