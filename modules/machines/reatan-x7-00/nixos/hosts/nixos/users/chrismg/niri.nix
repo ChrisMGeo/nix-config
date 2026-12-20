@@ -102,16 +102,20 @@ let
   }";
 
   niriConfig = {
-    # Sets the Gigabyte MO32U24 monitor to 240 Hz. It advertises 60 Hz as its
-    # preferred mode, so niri picks 60 Hz without this block. Matching by the
-    # monitor's make, model, and serial (from `niri msg outputs`) leaves any
-    # other monitor untouched and still works if the cable moves to another
-    # port. `_args` puts values right after the KDL node name, before `{ ... }`.
+    # Sets the Gigabyte MO32U24 monitor to 240 Hz and enables variable refresh
+    # rate on demand. It advertises 60 Hz as its preferred mode, so niri picks
+    # 60 Hz without this block. Matching by the monitor's make, model, and
+    # serial (from `niri msg outputs`) leaves any other monitor untouched and
+    # still works if the cable moves to another port. `on-demand=true` keeps
+    # variable refresh rate off on the desktop (avoiding OLED flicker) and only
+    # turns it on when a window matches a `variable-refresh-rate true` rule.
+    # `_args` puts values right after the KDL node name, before `{ ... }`.
     # The greeter sets the same mode in greeter/niri.kdl so logging in does not
     # trigger a mode switch.
     output = {
       _args = [ "GIGA-BYTE TECHNOLOGY CO., LTD. MO32U24 0x01010101" ];
       mode = "3840x2160@239.998";
+      "variable-refresh-rate"._props."on-demand" = true;
     };
 
     # Use the same keyboard layout as the rest of the system, set in keyboard.nix.
